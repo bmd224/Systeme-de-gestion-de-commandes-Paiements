@@ -1,0 +1,36 @@
+<!-- products.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product List</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Product List</h1>
+    <div id="product-list"></div>
+
+    <script>
+        fetch('/')  //  route pour liste de produits
+            .then(response => response.json())
+            .then(data => {
+                const productList = document.getElementById('product-list');
+                data.products.forEach(product => {
+                    productList.innerHTML += `
+                        <div>
+                            <h2>${product.name}</h2>
+                            <p>ID: ${product.id}</p>
+                            <p>Description: ${product.description}</p>
+                            <p>Price: ${product.price}</p>
+                            <p>In Stock: ${product.in_stock}</p>
+                            <p>Weight: ${product.weight}</p>
+                            <img src="${product.image}" alt="${product.name}" style="width: 100px;">
+                        </div>
+                    `;
+                });
+            })
+            .catch(error => console.error('Error fetching products:', error));
+    </script>
+    
+</html>

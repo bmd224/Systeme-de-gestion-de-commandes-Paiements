@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Nouvelle commande</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  
+  <h1>Créer une commande </h1>
+  <form id="orderForm">
+    <label for="email">Email :</label>
+    <input type="email" id="email" required><br><br>
+
+    <div id="productList">
+      <div class="product">
+        <label>ID du produit: <input name="id" type="number" required></label>
+        <label>Quantité: <input name="quantity" type="number" required></label>
+      </div>
+    </div>
+
+    <button type="button" onclick="addProduct()">+ Ajouter un produit</button><br><br>
+    <button type="submit">Commander</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    function addProduct() {
+      const productDiv = document.createElement("div");
+      productDiv.classList.add("product");
+      productDiv.innerHTML = `
+        <label>ID du produit: <input name="id" type="number" required></label>
+        <label>Quantité: <input name="quantity" type="number" required></label>
+        <button type="button" onclick="this.parentElement.remove()">Supprimer</button>
+      `;
+      document.getElementById("productList").appendChild(productDiv);
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value;
+      const productDivs = document.querySelectorAll("#productList .product");
+      const products = [];
+
+      productDivs.forEach(div => {
+        const id = parseInt(div.querySelector("input[name='id']").value);
+        const quantity = parseInt(div.querySelector("input[name='quantity']").value);
+        if (!isNaN(id) && !isNaN(quantity)) {
+          products.push({ id, quantity });
+        }
+      });
+
+      try {
+        const response = await fetch("/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            order: { email: email },
+            products: products
+          })
+        });
+
+        if (response.redirected) {
+          window.location.href = response.url;
+        } else {
+          const result = await response.json();
+          document.getElementById("result").innerText = "Commande créée avec succès. ID: " + result.order_id;
+        }
+      } catch (error) {
+        document.getElementById("result").innerText = "Erreur réseau : " + error.message;
+      }
+    });
+  </script>
+</body>
+</html>

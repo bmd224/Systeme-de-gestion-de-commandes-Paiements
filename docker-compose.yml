@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:12
+    restart: always
+    environment:
+      POSTGRES_DB: api8inf349
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "user"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:5
+    restart: always
+    ports:
+      - "6379:6379"
+
+  web:
+    build: .
+    container_name: station-de-vote-avec-peewee-web
+    ports:
+      - "5001:5000"
+    environment:
+      - REDIS_URL=redis://redis
+      - DB_HOST=postgres
+      - DB_USER=user
+      - DB_PASSWORD=pass
+      - DB_PORT=5432
+      - DB_NAME=api8inf349
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - .:/app
+
+  worker:
+    build: .
+    command: python worker.py
+    depends_on:
+      - redis
+    environment:
+      - REDIS_URL=redis://redis
+      - DB_HOST=postgres
+      - DB_USER=user
+      - DB_PASSWORD=pass
+      - DB_PORT=5432
+      - DB_NAME=api8inf349
+    volumes:
+      - .:/app
+
+volumes:
+  postgres_data:

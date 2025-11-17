@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Suivi de commande</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <h1>🔍 Suivre une commande</h1>
+
+  <form id="track-form">
+    <label for="orderId">ID de la commande :</label>
+    <input type="number" id="orderId" name="orderId" required>
+    <button type="submit">Rechercher</button>
+  </form>
+
+  <div id="order-details" style="margin-top: 20px;"></div>
+
+  <script>
+    const form = document.getElementById("track-form");
+    const resultDiv = document.getElementById("order-details");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      resultDiv.innerHTML = "Chargement...";
+
+      const orderId = document.getElementById("orderId").value;
+
+      try {
+        const response = await fetch(`/order/${orderId}`);
+
+        if (response.status === 404) {
+          resultDiv.innerHTML = "<p style='color:red;'>❌ Commande introuvable.</p>";
+          return;
+        }
+
+        if (response.status === 202) {
+          resultDiv.innerHTML = "<p>💳 Paiement en cours...</p>";
+          return;
+        }
+
+        const data = await response.json();
+        const order = data.order;
+
+        resultDiv.innerHTML = `
+          <h2>Commande #${order.id}</h2>
+          <p>Email : ${order.email || "Non renseigné"}</p>
+          <p>Livraison : ${order.shipping_information?.address || "Non disponible"}</p>
+          <p>Province : ${order.shipping_information?.province || "Non disponible"}</p>
+          <p>Prix total : ${order.total_price} $</p>
+          <p>Taxes incluses : ${order.total_price_tax} $</p>
+          <p>Frais de livraison : ${order.shipping_price} $</p>
+          <p>Status : ${order.paid ? "✅ Payée" : "❌ Non payée"}</p>
+          <h3>Produits :</h3>
+          <ul>
+            ${order.products.map(p => `<li>ID produit : ${p.id}, quantité : ${p.quantity}</li>`).join('')}
+          </ul>
+          <h3>Transaction :</h3>
+          <pre>${JSON.stringify(order.transaction, null, 2)}</pre>
+        `;
+      } catch (error) {
+        console.error("Erreur :", error);
+        resultDiv.innerHTML = "<p style='color:red;'>Erreur réseau ou serveur.</p>";
+      }
+    });
+  </script>
+</body>
+</html>

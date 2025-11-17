@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier / Payer une commande</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+<body>
+    <h1>Modifier une commande</h1>
+    <form id="update-order-form">
+        <label for="order_id">ID commande :</label>
+        <input type="number" id="order_id" required><br><br>
+
+        <label>Email :</label>
+        <input type="email" id="email" required><br><br>
+
+        <fieldset>
+            <legend>Information de livraison</legend>
+            <input placeholder="Pays" id="country"><br>
+            <input placeholder="Adresse" id="address"><br>
+            <input placeholder="Code postal" id="postal_code"><br>
+            <input placeholder="Ville" id="city"><br>
+            <input placeholder="Province" id="province"><br>
+        </fieldset><br>
+
+        <fieldset>
+            <legend>Carte de crédit (facultatif)</legend>
+            <input placeholder="Nom" id="name"><br>
+            <input placeholder="Numéro" id="number"><br>
+            <input placeholder="Année expiration" id="expiration_year" type="number"><br>
+            <input placeholder="Mois expiration" id="expiration_month" type="number"><br>
+            <input placeholder="CVV" id="cvv"><br>
+
+        </fieldset><br>
+
+        <button type="submit">Envoyer</button>
+    </form>
+
+    <div id="response"></div>
+
+    <script>
+        document.getElementById("update-order-form").addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const orderId = document.getElementById("order_id").value;
+            const email = document.getElementById("email").value;
+
+            const shipping = {
+                country: document.getElementById("country").value,
+                address: document.getElementById("address").value,
+                postal_code: document.getElementById("postal_code").value,
+                city: document.getElementById("city").value,
+                province: document.getElementById("province").value
+            };
+
+            const order = { email, shipping_information: shipping };
+
+            // Vérifie si tous les champs carte sont remplis
+            const cardFields = ["name", "number", "expiration_year", "expiration_month", "cvv"];
+            const credit_card = {};
+            let hasCard = true;
+            for (const field of cardFields) {
+                const val = document.getElementById(field).value;
+                if (!val) {
+                    hasCard = false;
+                    break;
+                }
+                credit_card[field.replace("cc_", "")] = isNaN(val) ? val : Number(val);
+            }
+
+            let body = {};
+            if (hasCard) {
+                body = { order, credit_card };
+            } else {
+                body = { order };
+            }
+
+            try {
+                const res = await fetch(`/order/${orderId}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                if (res.status === 202) {
+                    document.getElementById("response").innerText = "Paiement en cours...";
+                } else if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById("response").innerText = "Commande mise à jour : " + JSON.stringify(data, null, 2);
+                } else {
+                    const err = await res.json();
+                    document.getElementById("response").innerText = "Erreur : " + JSON.stringify(err);
+                }
+            } catch (error) {
+                document.getElementById("response").innerText = "Erreur réseau : " + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

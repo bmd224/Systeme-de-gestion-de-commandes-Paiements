@@ -1,0 +1,33 @@
+<link rel="stylesheet" href="/static/style.css">
+
+<form id="payForm">
+    <h2>Payer commande</h2>
+    ID commande: <input id="order_id" type="number"><br>
+    Nom carte: <input id="name" type="text"><br>
+    Numéro carte: <input id="number" type="text"><br>
+    Mois exp: <input id="month" type="number"><br>
+    Année exp: <input id="year" type="number"><br>
+    CVV: <input id="cvv" type="text"><br>
+    <button type="submit">Payer</button>
+</form>
+
+<script>
+    document.getElementById('payForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const orderId = document.getElementById('order_id').value;
+        const body = {
+            credit_card: {
+                name: document.getElementById('name').value,
+                number: document.getElementById('number').value,
+                expiration_month: parseInt(document.getElementById('month').value),
+                expiration_year: parseInt(document.getElementById('year').value),
+                cvv: document.getElementById('cvv').value
+            }
+        };
+        await fetch(`/order/${orderId}`, {
+            method: 'POST',  // JavaScript permet contournement via fetch
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+    });
+</script>

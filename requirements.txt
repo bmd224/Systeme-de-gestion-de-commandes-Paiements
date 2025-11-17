@@ -1,0 +1,7 @@
+Flask
+peewee
+psycopg2-binary
+redis
+click
+requests
+rq
