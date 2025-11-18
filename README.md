@@ -1,4 +1,4 @@
-# Systeme de gestion de commandes Paiements
+# Systeme de gestion de commandes&Paiements
 Gestion de paiements, traitement en tâche de fond avec RQ, et une interface utilisateur HTML complète.
 - Python 3.11
 - Flask (serveur web)
